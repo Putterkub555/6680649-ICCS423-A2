@@ -1,0 +1,14 @@
+{
+  "source_file": "examples/input-sample-3-clean.txt",
+  "generated_at": "2026-07-12T08:49:18.257664+00:00",
+  "total_iocs": 0,
+  "iocs": {
+    "ips": [],
+    "urls": [],
+    "domains": [],
+    "emails": [],
+    "md5": [],
+    "sha1": [],
+    "sha256": []
+  }
+}

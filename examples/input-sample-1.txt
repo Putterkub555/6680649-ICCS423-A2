@@ -1,0 +1,6 @@
+Jul 10 03:14:22 webserver sshd[1122]: Failed password for invalid user admin from 203.0.113.45 port 51422 ssh2
+Jul 10 03:14:26 webserver sshd[1122]: Failed password for invalid user admin from 203.0.113.45 port 51430 ssh2
+Jul 10 03:15:01 webserver nginx: GET /wp-login.php HTTP/1.1 client=198.51.100.23
+Jul 10 03:15:03 webserver nginx: 200 GET http://update-service-check.example.net/payload.php
+Jul 10 03:16:10 webserver clamav: detected file with hash 44d88612fea8a8f36de82e1278abb02f (EICAR-Test-File)
+Jul 10 03:16:45 webserver mail: alert sent to soc-analyst@example.com regarding suspicious login

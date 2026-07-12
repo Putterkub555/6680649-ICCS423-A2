@@ -1,0 +1,4 @@
+# No third-party dependencies.
+# IOC Extractor uses only the Python 3 standard library
+# (re, argparse, json, csv, pathlib, datetime, dataclasses).
+# Requires Python 3.8 or newer.

@@ -1,0 +1,23 @@
+{
+  "source_file": "examples/input-sample-1.txt",
+  "generated_at": "2026-07-12T08:49:18.191249+00:00",
+  "total_iocs": 5,
+  "iocs": {
+    "ips": [
+      "198.51.100.23",
+      "203.0.113.45"
+    ],
+    "urls": [
+      "http://update-service-check.example.net/payload.php"
+    ],
+    "domains": [],
+    "emails": [
+      "soc-analyst@example.com"
+    ],
+    "md5": [
+      "44d88612fea8a8f36de82e1278abb02f"
+    ],
+    "sha1": [],
+    "sha256": []
+  }
+}

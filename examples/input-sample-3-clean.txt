@@ -1,0 +1,4 @@
+Jul 10 09:00:01 webserver systemd: Started daily backup job.
+Jul 10 09:00:04 webserver backup: Backup completed successfully, 1204 files archived.
+Jul 10 09:05:12 webserver systemd: Started log rotation service.
+Jul 10 09:05:13 webserver logrotate: rotated 4 log files, no errors reported.

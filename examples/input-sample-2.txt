@@ -1,0 +1,15 @@
+From: "IT Support" <support@secure-billing-update.info>
+To: employee@example.com
+Subject: Urgent - Verify your account
+
+Dear user,
+
+Your account requires immediate verification. Please visit the link below
+and confirm your credentials within 24 hours or your access will be suspended.
+
+Verification link: hxxps://secure-billing-update[.]info/login/verify
+
+If you believe this is an error, contact billing-support[at]secure-billing-update[.]info
+
+Reference server: 198[.]51[.]100[.]77
+Attachment SHA256: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
