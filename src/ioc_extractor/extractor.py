@@ -1,4 +1,4 @@
-"""Core extraction logic: turn raw text into a structured set of IOCs."""
+# this is where the actual extraction happens
 
 from dataclasses import dataclass, field
 from typing import List
@@ -25,7 +25,7 @@ class ExtractionResult:
 
 
 def refang(text: str) -> str:
-    """Convert analyst-defanged IOCs (hxxp://, [.] , [at]) back to normal form."""
+    # undoes defanging so hxxp://evil[.]com becomes http://evil.com again
     for pattern, replacement in patterns.REFANG_RULES:
         text = pattern.sub(replacement, text)
     return text
@@ -41,20 +41,18 @@ def _is_valid_ipv4(candidate: str) -> bool:
 
 
 def extract(text: str, refang_input: bool = True) -> ExtractionResult:
-    """Extract IPs, URLs, domains, emails, and hashes from a block of text."""
     working_text = refang(text) if refang_input else text
 
     email_matches = list(patterns.EMAIL_PATTERN.finditer(working_text))
     url_matches = list(patterns.URL_PATTERN.finditer(working_text))
 
     emails = sorted({m.group(0) for m in email_matches})
-    # Strip trailing sentence punctuation a URL regex commonly over-captures,
-    # e.g. "visit http://evil.com/x.exe." should not keep the final period.
+    # the URL regex sometimes grabs a trailing period/comma from the sentence,
+    # so strip that off (e.g. "...evil.com/x.exe." at the end of a sentence)
     urls = sorted({m.group(0).rstrip(".,;:!?\"'") for m in url_matches})
 
-    # Bare domains that are really just part of an already-found email or
-    # URL (e.g. the "example.com" inside "http://example.com/x") shouldn't
-    # also be reported as a standalone domain IOC.
+    # don't report a domain separately if it's already part of a URL or email
+    # we found above (e.g. example.com inside http://example.com/x)
     claimed_spans = [m.span() for m in email_matches] + [m.span() for m in url_matches]
     domains = set()
     for match in patterns.DOMAIN_PATTERN.finditer(working_text):

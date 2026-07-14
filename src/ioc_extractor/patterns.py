@@ -1,4 +1,4 @@
-"""Regular expressions used to recognize each IOC type, plus defanging rules."""
+# all the regexes for finding IOCs in text, plus the defang/refang rules
 
 import re
 
@@ -15,8 +15,8 @@ EMAIL_PATTERN = re.compile(
     r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
 )
 
-# A curated (non-exhaustive) list of common TLDs so bare-domain matching
-# doesn't fire on every "word.word" pair (e.g. "e.g" or "Mr.Smith").
+# list of common TLDs, so we don't match every "word.word" as a domain
+# (not a complete list, just the common ones)
 COMMON_TLDS = [
     "com", "net", "org", "io", "gov", "edu", "info", "biz", "co", "uk",
     "us", "ru", "cn", "de", "fr", "jp", "in", "br", "au", "ca", "ch",
@@ -36,8 +36,8 @@ MD5_PATTERN = re.compile(r"\b[a-fA-F0-9]{32}\b")
 SHA1_PATTERN = re.compile(r"\b[a-fA-F0-9]{40}\b")
 SHA256_PATTERN = re.compile(r"\b[a-fA-F0-9]{64}\b")
 
-# (pattern, replacement) pairs applied in order to "refang" analyst-defanged
-# text (e.g. "hxxp://evil[.]com") back into its normal, matchable form.
+# rules to undo "defanging" (hxxp://evil[.]com -> http://evil.com) so the
+# regexes above can actually match it
 REFANG_RULES = [
     (re.compile(r"hxxps", re.IGNORECASE), "https"),
     (re.compile(r"hxxp", re.IGNORECASE), "http"),

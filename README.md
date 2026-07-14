@@ -1,55 +1,52 @@
 # IOC Extractor
 
-A command-line tool that scans a text file (log, email, incident note, threat report) and pulls out indicators of compromise: IP addresses, URLs, domains, email addresses, and MD5/SHA1/SHA256 hashes.
+A command-line tool that scans a text file and pulls out indicators of compromise (IOCs): IP addresses, URLs, domains, email addresses, and MD5/SHA1/SHA256 hashes.
 
-## The Problem It Solves
+## Why I built this
 
-When triaging a phishing email, an SSH log, or a pasted threat report, an analyst usually needs to manually pick out IPs, URLs, domains, emails, and hashes before they can be checked against a blocklist or threat-intel feed. This is slow and error-prone, especially when the source text uses "defanged" IOCs (e.g. `hxxps://evil[.]com`) to keep them from being clickable. IOC Extractor automates that first triage step: point it at a file and get a clean, categorized, de-duplicated list of every IOC it found, in text, JSON, or CSV.
+When you're looking at a phishing email or a chunk of a log file, you usually end up manually picking out the IPs, URLs, and hashes so you can check them somewhere else (VirusTotal, a blocklist, etc). That's slow and you can easily miss something, especially if the IOCs are "defanged" (like `hxxps://evil[.]com` instead of a clickable link). This tool just automates that first step — point it at a file, get a list of everything it found, grouped by type.
 
-## Who Should Use This
+## Who this is for
 
-- Security students and CTF players who want a fast way to pull IOCs out of a log or sample file during a lab exercise.
-- SOC analysts or incident responders doing a first pass over a suspicious email or log excerpt.
-- Developers who want a small, readable example of a regex-based text-analysis security tool.
+Mostly meant for security students / CTF players / anyone doing a quick first pass over a log or sample email. Not a replacement for a real SIEM or threat-intel platform, it's just a small helper script.
 
-## What It Does
+## What it does
 
-- Extracts IPv4 addresses, URLs, bare domains, email addresses, and MD5/SHA1/SHA256 hashes from a text file.
-- Automatically "refangs" common defanged IOC formats (`hxxp://`, `[.]`, `(.)`, `[at]`) before matching, so analyst-shared threat notes work out of the box.
-- Avoids double-counting: a domain that is part of a matched URL or email is not also reported as a standalone domain.
-- De-duplicates and sorts results.
-- Outputs as human-readable text, JSON, or CSV.
-- Can defang its own output (`--defang`) so extracted URLs/IPs/domains are safe to paste into a chat or ticket without becoming clickable.
-- Validates input (missing file, directory instead of file, unreadable file, invalid options) with clear error messages.
+- Finds IPv4 addresses, URLs, domains, emails, and MD5/SHA1/SHA256 hashes in a text file
+- Automatically un-defangs things like `hxxp://`, `[.]`, `(.)`, `[at]` before scanning, so it still works on threat notes that intentionally break up IOCs
+- Doesn't double-count a domain if it's already part of a URL or email it found
+- De-dupes and sorts everything
+- Can output as plain text, JSON, or CSV
+- `--defang` flag re-defangs its own output, so you can paste the results somewhere without them becoming clickable links
+- Gives a clear error message for bad input (missing file, folder instead of a file, etc) instead of crashing
 
-## What It Does NOT Do
+## What it does NOT do
 
-- It does not query any threat-intelligence API, VirusTotal, WHOIS, or DNS — everything is offline, local text analysis only.
-- It does not scan live networks, hosts, or third-party systems.
-- It does not attempt to determine whether a found IOC is actually malicious — it only extracts and categorizes candidates for further human review.
-- It is not a replacement for a SIEM; it's a lightweight first-pass triage tool for individual files.
+- No network calls at all — everything is done locally on the file you give it, no VirusTotal/WHOIS/DNS lookups
+- Doesn't tell you if something is actually malicious, it just extracts and lists candidate IOCs for you to check yourself
+- Doesn't scan live hosts or networks
 
 ## Installation
 
-Requires Python 3.8+ and no external packages (standard library only).
+You need Python 3.8+, nothing else (standard library only).
 
 ```bash
 git clone <your-repo-url>
 cd 6680649-ICCS423-A2
-python3 --version   # confirm 3.8 or newer
+python3 --version
 ```
 
-There is nothing to `pip install` — see [requirements.txt](requirements.txt).
+That's it, there's no pip install step (see `requirements.txt`).
 
-## Quick Start
+## Quick start
 
 ```bash
 python3 src/tool.py examples/input-sample-1.txt
 ```
 
-## Example Input and Output
+## Example
 
-Input (`examples/input-sample-1.txt`, a trimmed server log):
+Input (`examples/input-sample-1.txt`, a made-up server log):
 
 ```
 Jul 10 03:14:22 webserver sshd[1122]: Failed password for invalid user admin from 203.0.113.45 port 51422 ssh2
@@ -58,13 +55,13 @@ Jul 10 03:16:10 webserver clamav: detected file with hash 44d88612fea8a8f36de82e
 Jul 10 03:16:45 webserver mail: alert sent to soc-analyst@example.com regarding suspicious login
 ```
 
-Command:
+Running:
 
 ```bash
 python3 src/tool.py examples/input-sample-1.txt
 ```
 
-Output:
+gives:
 
 ```
 IOC Extraction Report
@@ -86,32 +83,30 @@ Total IOCs found: 5
   - 44d88612fea8a8f36de82e1278abb02f
 ```
 
-See `examples/` for two more worked cases (a defanged phishing email, and a clean file with no IOCs) with their matching expected JSON output.
+There are two more examples in `examples/` (a defanged phishing email, and a clean file with no IOCs at all) with their expected JSON output next to them.
 
-## Main Options
+## Options
 
-| Option | Description |
-|---|---|
-| `input_file` | Path to the text file to scan (required, positional) |
-| `-f`, `--format {text,json,csv}` | Output format (default: `text`) |
-| `-o`, `--output FILE` | Write output to a file instead of stdout |
-| `--types TYPES` | Comma-separated subset of `ip,url,domain,email,hash` to report (default: all) |
-| `--defang` | Defang the IOCs in the output (e.g. `hxxp://`, `evil[.]com`) so they're safe to share |
-| `--no-refang-input` | Skip converting defanged IOCs in the input back to standard form before matching |
+- `input_file` — the file to scan (required)
+- `-f, --format {text,json,csv}` — output format, default is `text`
+- `-o, --output FILE` — write to a file instead of printing to the terminal
+- `--types ip,url,domain,email,hash` — only show certain IOC types, default is all of them
+- `--defang` — defang the IOCs in the output so they're safe to paste elsewhere
+- `--no-refang-input` — turn off the automatic un-defanging of the input file
 
-Run `python3 src/tool.py --help` for the full list.
+Run `python3 src/tool.py --help` to see all of this from the tool itself.
 
-## Known Limitations
+## Known limitations
 
-- Domain detection uses a curated list of common TLDs (see `src/ioc_extractor/patterns.py`); an IOC with an obscure or new TLD not in that list will not be recognized as a bare domain (URLs and emails are unaffected).
-- IPv6 addresses are not extracted, only IPv4.
-- The tool does not distinguish private/reserved IP ranges (e.g. `10.0.0.0/8`) from public ones — all valid IPv4 syntax is reported.
-- Extraction is regex-based, not a full parser; unusual formatting (e.g. IOCs split across line breaks) may be missed.
+- Bare domain detection uses a hardcoded list of common TLDs (see `src/ioc_extractor/patterns.py`) — a domain with a TLD not in that list won't get picked up as a standalone domain (URLs and emails still work fine though)
+- Only handles IPv4, not IPv6
+- Doesn't flag private IP ranges (10.x, 192.168.x, etc) differently from public ones, it just checks the syntax is valid
+- It's regex-based, not a real parser, so IOCs split weirdly across line breaks might get missed
 
-## Safety and Ethical Use
+## Safety note
 
-This tool only reads local files you provide — it makes no network connections and takes no offensive action. Only run it against your own logs, sample data, or files you are authorized to analyze. Do not use it, or any IOCs it extracts, to attack, scan, or interact with systems you do not own or have written authorization to test.
+This tool only reads a local file you give it — no network activity at all. Only run it on your own logs / sample data / files you're actually allowed to look at. Don't use anything it finds to go poke at systems you don't have permission to touch.
 
 ## License
 
-Released under the MIT License — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

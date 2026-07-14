@@ -1,9 +1,4 @@
-"""Test suite for the IOC extractor.
-
-Run with:  python3 -m unittest discover -s tests -v
-(executed from the project root; tests/__init__ adjusts sys.path so the
-`ioc_extractor` package under src/ can be imported without installation)
-"""
+# run with: python3 -m unittest discover -s tests -v (from project root)
 
 import json
 import subprocess
@@ -19,7 +14,7 @@ from ioc_extractor import extractor, formatter, cli  # noqa: E402
 
 
 class ExtractionTests(unittest.TestCase):
-    """Direct tests against the extraction engine (normal + edge cases)."""
+    # tests for the core extract() function directly
 
     def test_normal_log_extracts_all_ioc_types(self):
         text = (
@@ -104,7 +99,7 @@ class FormatterTests(unittest.TestCase):
 
 
 class CliTests(unittest.TestCase):
-    """End-to-end CLI tests via subprocess, matching how a real user runs the tool."""
+    # runs the actual CLI as a subprocess, like a real user would
 
     TOOL = str(SRC / "tool.py")
 

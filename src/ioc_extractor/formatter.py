@@ -1,4 +1,4 @@
-"""Render an ExtractionResult as text, JSON, or CSV."""
+# handles turning the extraction results into text / json / csv
 
 import csv
 import io
@@ -22,7 +22,7 @@ HASH_KEYS = {"md5", "sha1", "sha256"}
 
 
 def defang_value(value: str) -> str:
-    """Defang a single IOC for safe display/sharing (e.g. so a URL can't be clicked)."""
+    # turns a url/ip/email into a "safe" version that can't be clicked
     value = value.replace("https://", "hxxps://").replace("http://", "hxxp://")
     return value.replace(".", "[.]")
 

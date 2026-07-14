@@ -1,59 +1,54 @@
-# IOC Extractor — User Manual
+# User Manual — IOC Extractor
 
-This manual explains, in detail, how to install, run, and interpret the output of the IOC Extractor tool. For a quick overview, see [README.md](README.md).
+More detailed usage notes than the README. See [README.md](README.md) for the quick overview.
 
-## 1. Requirements and Supported Environment
+## Requirements
 
-- Python 3.8 or newer (tested on 3.9).
-- No external Python packages — the tool only uses the standard library (`re`, `argparse`, `json`, `csv`, `pathlib`, `datetime`).
-- Works on macOS, Linux, and Windows (anywhere Python 3 runs).
-- No network access is required or used.
+- Python 3.8+ (I tested on 3.9.6)
+- No pip packages needed, just the standard library (`re`, `argparse`, `json`, `csv`, `pathlib`, `datetime`)
+- Should work on macOS, Linux, or Windows since it's plain Python
+- No internet connection needed/used
 
-## 2. Installation
+## Installing
 
 ```bash
 git clone <your-repo-url>
 cd 6680649-ICCS423-A2
-```
-
-That's it — there is no build step and no dependencies to install. Confirm your Python version:
-
-```bash
 python3 --version
 ```
 
-If this prints `Python 3.8` or higher, you are ready to go.
+Nothing else to install. If `python3 --version` shows 3.8 or higher you're good.
 
-## 3. Step-by-Step Usage Guide
+## Basic usage
 
-### 3.1 Run the tool against a file
+Run it against a file:
 
 ```bash
 python3 src/tool.py <path-to-file>
 ```
 
-Example:
+e.g.
 
 ```bash
 python3 src/tool.py examples/input-sample-1.txt
 ```
 
-By default this prints a human-readable text report to the terminal.
+By default it prints a text report to the terminal.
 
-### 3.2 Choose an output format
+### Changing the output format
 
 ```bash
 python3 src/tool.py examples/input-sample-1.txt --format json
 python3 src/tool.py examples/input-sample-1.txt --format csv
 ```
 
-### 3.3 Save output to a file instead of the terminal
+### Saving to a file
 
 ```bash
 python3 src/tool.py examples/input-sample-1.txt --format json --output report.json
 ```
 
-### 3.4 Filter to specific IOC types
+### Only showing certain IOC types
 
 ```bash
 python3 src/tool.py examples/input-sample-1.txt --types ip,url
@@ -61,60 +56,55 @@ python3 src/tool.py examples/input-sample-1.txt --types ip,url
 
 Valid types: `ip`, `url`, `domain`, `email`, `hash`.
 
-### 3.5 Defang the output for safe sharing
+### Defanging the output
 
 ```bash
 python3 src/tool.py examples/input-sample-2.txt --defang
 ```
 
-This converts extracted URLs/IPs/domains/emails into a "defanged" form (`hxxps://`, `evil[.]com`) so they cannot be accidentally clicked or resolved if you paste the report into a chat, ticket, or document.
+Turns URLs/IPs/domains/emails in the output into a defanged form (`hxxps://`, `evil[.]com`) so it's safe to paste into a chat or a ticket without it turning into a clickable link.
 
-### 3.6 Skip auto-refanging of the input
+### Turning off input un-defanging
 
-By default, the tool converts common defanged formats it finds in the *input* (e.g. `hxxp://`, `[.]`) back into normal form before scanning, so it can still recognize them as IOCs. If you want to disable this and only match already-fanged (normal) IOCs:
+By default the tool converts defanged text it finds in the input (`hxxp://`, `[.]`, etc.) back to normal before scanning, so it can still find those IOCs. If you don't want that:
 
 ```bash
 python3 src/tool.py examples/input-sample-2.txt --no-refang-input
 ```
 
-## 4. Command, Option, and Mode Reference
+## Command / option reference
 
-| Argument | Required | Description |
-|---|---|---|
-| `input_file` | Yes | Positional path to the text file to scan. |
-| `-f`, `--format {text,json,csv}` | No | Output format. `text` (default) is for reading in a terminal; `json` is for piping into other tools; `csv` is for spreadsheets. |
-| `-o`, `--output FILE` | No | Write the report to `FILE` instead of printing to stdout. |
-| `--types TYPES` | No | Comma-separated list restricting which IOC categories are reported: `ip`, `url`, `domain`, `email`, `hash`. Default: all five. |
-| `--defang` | No | Flag. Defangs IOCs in the output. |
-| `--no-refang-input` | No | Flag. Disables automatic refanging of defanged IOCs found in the input file. |
-| `-h`, `--help` | No | Shows built-in help text and exits. |
+- `input_file` (required) — path to the file to scan
+- `-f, --format {text,json,csv}` — output format, `text` by default
+- `-o, --output FILE` — write report to a file instead of stdout
+- `--types TYPES` — comma separated subset of `ip,url,domain,email,hash`, default is all
+- `--defang` — defang the IOCs in the output
+- `--no-refang-input` — don't un-defang the input before scanning
+- `-h, --help` — built-in help
 
-## 5. Input File Format
+## Input file format
 
-The tool accepts **any plain text file** — there is no required structure. It has been tested against:
+Any plain text file works, there's no required structure. I tested it against:
+- server / SSH / web logs
+- saved email bodies/headers, including defanged ones
+- freeform notes
 
-- Server / SSH / web logs (one event per line).
-- Saved email bodies or headers (including defanged IOCs).
-- Freeform incident notes or threat-report excerpts.
+The file gets read as UTF-8 and bad bytes get replaced instead of crashing the tool. IOCs can be anywhere in the text, defanged or not (unless you pass `--no-refang-input`).
 
-The file is read as UTF-8; bytes that cannot be decoded are replaced rather than causing a crash. IOCs may appear anywhere in the text, in any order, and defanged or in normal form (as long as `--no-refang-input` is not used for defanged forms).
+Defanging formats it recognizes:
 
-Recognized defanging conventions in the input:
+- `hxxp://`, `hxxps://` → `http://`, `https://`
+- `[.]`, `(.)` → `.`
+- `[at]`, `(at)`, `[@]` → `@`
+- `[://]`, `(://)` → `://`
 
-| Defanged form | Refanged to |
-|---|---|
-| `hxxp://`, `hxxps://` | `http://`, `https://` |
-| `[.]`, `(.)` | `.` |
-| `[at]`, `(at)`, `[@]` | `@` |
-| `[://]`, `(://)` | `://` |
+## Output fields
 
-## 6. Output Field Reference
+### text format
 
-### Text format
+Just a header (file name + total count) then one section per category that actually has matches, with a count and a bullet list. If nothing was found it just prints `No IOCs found.`
 
-A header block (file name, total count) followed by one section per non-empty category, each showing a count and a bulleted list of values. `No IOCs found.` is printed if the file contains none.
-
-### JSON format
+### json format
 
 ```json
 {
@@ -133,37 +123,30 @@ A header block (file name, total count) followed by one section per non-empty ca
 }
 ```
 
-| Field | Meaning |
-|---|---|
-| `source_file` | The file that was scanned. |
-| `generated_at` | UTC timestamp when the report was generated. |
-| `total_iocs` | Sum of all IOCs across every included category. |
-| `iocs.ips` | De-duplicated, sorted list of valid IPv4 addresses found. |
-| `iocs.urls` | De-duplicated, sorted list of full URLs found (`http`, `https`, or `ftp`). |
-| `iocs.domains` | Bare domains found that are **not** already part of a matched URL or email. |
-| `iocs.emails` | De-duplicated, sorted list of email addresses found. |
-| `iocs.md5` / `iocs.sha1` / `iocs.sha256` | Hex strings matching each hash length (32 / 40 / 64 hex characters). |
+- `source_file` — the file that got scanned
+- `generated_at` — UTC timestamp of when the report was made
+- `total_iocs` — total count across all included categories
+- `iocs.ips` / `urls` / `domains` / `emails` — sorted, de-duped lists
+- `iocs.md5` / `sha1` / `sha256` — hex strings matching each hash length (32/40/64 chars)
 
-If `--types` was used, only the requested categories appear in the `iocs` object.
+If you used `--types`, only the categories you asked for show up in `iocs`.
 
-### CSV format
+### csv format
 
-Two columns: `type` (one of `ips`, `urls`, `domains`, `emails`, `md5`, `sha1`, `sha256`) and `value`. One row per IOC.
+Two columns, `type` and `value`, one IOC per row.
 
-## 7. Troubleshooting
+## Troubleshooting
 
-| Message | Cause | Fix |
-|---|---|---|
-| `Error: File not found: <path>` | The path given doesn't exist. | Check the path and current working directory; use an absolute path if unsure. |
-| `Error: Expected a file but got a directory: <path>` | You passed a directory instead of a file. | Point the tool at a specific file inside that directory. |
-| `Error: Permission denied reading file: <path>` | The file exists but you lack read permission. | Fix file permissions or run with a user that has access. |
-| `Error: Invalid IOC type(s): ...` | A value passed to `--types` isn't one of `ip,url,domain,email,hash`. | Re-check spelling; the error message lists the valid options. |
-| `No IOCs found.` (text) / `"total_iocs": 0` (JSON) | The file legitimately contains no recognizable IOCs. | This is not an error — verify with `examples/input-sample-3-clean.txt` to see the same behavior on a known-clean file. |
-| A URL/domain you expected is missing | Its TLD isn't in the curated list in `src/ioc_extractor/patterns.py`, or the IOC is split across multiple lines. | Add the TLD to `COMMON_TLDS` in `patterns.py` if you need broader coverage. |
+- `Error: File not found: <path>` — the path doesn't exist, double check it (try an absolute path if you're not sure where your terminal is)
+- `Error: Expected a file but got a directory: <path>` — you pointed it at a folder, give it a specific file instead
+- `Error: Permission denied reading file: <path>` — file exists but you can't read it, check permissions
+- `Error: Invalid IOC type(s): ...` — something in `--types` wasn't one of `ip,url,domain,email,hash`, check spelling
+- `No IOCs found.` — not an error, the file just doesn't have anything recognizable in it (see `examples/input-sample-3-clean.txt` for what that looks like)
+- Missing a URL/domain you expected — probably its TLD isn't in the list in `patterns.py`, or the IOC got split across two lines
 
-## 8. Complete Worked Example
+## Worked example
 
-Input file `examples/input-sample-2.txt` (a sample defanged phishing email):
+Input `examples/input-sample-2.txt` (a made-up defanged phishing email):
 
 ```
 From: "IT Support" <support@secure-billing-update.info>
@@ -207,4 +190,4 @@ Output:
 }
 ```
 
-Walkthrough: the tool first refanged the input (converting `hxxps://`, `[.]`, and `[at]` back to standard form) so its regexes could recognize the IOCs, extracted one IP, one URL, three emails, and one SHA256 hash, then — because `--defang` was passed — re-defanged the string-type IOCs (IPs, URLs, domains, emails) in the final output so the report itself is safe to paste elsewhere. Hashes are never defanged since they contain no dots or protocol markers to mask.
+What happened: the tool first un-defanged the input (converted `hxxps://`, `[.]`, `[at]` back to normal) so the regexes could recognize the IOCs, found 1 IP, 1 URL, 3 emails and 1 SHA256 hash, then since `--defang` was passed, it defanged those values again for the final output. Hashes never get defanged since there's no `.` or `://` in them to hide.

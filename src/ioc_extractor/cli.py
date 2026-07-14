@@ -1,4 +1,4 @@
-"""Command-line entry point for the IOC extractor."""
+# command line entry point - parses args and calls extractor/formatter
 
 import argparse
 import sys
